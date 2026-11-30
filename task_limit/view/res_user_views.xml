@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="res_user_view_edit_form" model="ir.ui.view">
+            <field name="name">res.users.limit.form</field>
+            <field name="model">res.users</field>
+            <field name="inherit_id" ref="base.view_users_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//page[@name='page_security']" position="after">
+                    <page name="task_limit" string="Project">
+                    <div>Task limit:</div>
+                    <field name="task_limit" string="Task limit"/>
+                    </page>
+                </xpath>
+            </field>
+        </record>
+</odoo>

@@ -6,6 +6,5 @@
     'depends': ['sale_management'],
     'data': [
         'views/account_move_views.xml',
-        # 'views/sale_order_views.xml'
     ],
 }

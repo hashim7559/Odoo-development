@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="account_move_view_edit_form3" model="ir.ui.view">
+            <field name="name">account.move.view.edit.form.3</field>
+            <field name="model">account.move</field>
+            <field name="inherit_id" ref="account.view_move_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='invoice_date']" position="after">
+<!--                    <field name="related_sale_order_id" widget="many2many_tags"-->
+<!--                           string="Related sale orders"-->
+<!--                            invisible="not partner_id"-->
+<!--                            domain="[('partner_id', '=', partner_id),-->
+<!--                                     ('invoice_status', '=', 'to invoice')]"/>-->
+                    <field name="source_location_id"/>
+                </xpath>
+            </field>
+        </record>
+</odoo>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="product_category_view_form_edit" model="ir.ui.view">
+        <field name="name">product.category.view.form.edit</field>
+        <field name="model">product.category</field>
+        <field name="inherit_id" ref="product.product_category_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='first']" position="inside">
+                <field name="minimum_margin_percent" widget="percentage" class="oe_inline"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

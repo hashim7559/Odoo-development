@@ -23,6 +23,7 @@ class AccountMove(models.Model):
     source_location_id = fields.Many2one('stock.location',
                                          string="Source Location",
                          related='picking_type_id.default_location_src_id',)
+    delivery_ids = fields.One2many('stock.picking','invoice_id')
     delivery_count=fields.Integer(compute='_compute_delivery_count')
 
     return_count = fields.Integer()
@@ -97,15 +98,16 @@ class AccountMove(models.Model):
 
     def action_view_delivery(self):
         '''
-        this is a action button created in account move used to view the delivery
+        this is action button created in account move used to view the delivery
         smart tab
         '''
+        print(self.delivery_ids)
         return {
-            "name": _("Deliveryy"),
+            "name": "Delivery",
             "type": "ir.actions.act_window",
             "res_model": "stock.picking",
-            "views": [[False, "list"], [False, "form"]],
-            "domain":[('invoice_id','=',self.id),]
+            "views": [[False, "form"]],
+            "res_id": self.delivery_ids.id
         }
 
     def action_view_return(self):
@@ -113,14 +115,10 @@ class AccountMove(models.Model):
         this is a action button created in account move used to view the
         delivery return smart tab
         '''
-        # action = self.env["ir.actions.act_window"]._for_xml_id(
-        #     "stock.action_picking_tree_outgoing")
-        # action['domain'] = [('invoice_id', '=', self.id),]
-
         return {
-            "name": _("Return's"),
+            "name": "Return's",
             "type": "ir.actions.act_window",
             "res_model": "stock.picking",
-            "views": [[False, "list"], [False, "form"]],
-            "domain":[('invoice_id','=',self.id),]
+            "views": [[False, "form"]],
+            "res_id": self.delivery_ids.id
         }

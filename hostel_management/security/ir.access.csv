@@ -6,3 +6,4 @@ access_hostel_facility_warden,hostel facility warden,hostel.facility,group_warde
 access_leave_request_warden,leave request warden,leave.request,group_warden_user,crud,"[('company_id', 'in', company_ids)]"
 access_cleaning_service_warden,cleaning service warden,cleaning.service,group_warden_user,crud,"[('company_id', 'in', company_ids)]"
 access_cleaning_service_staff,cleaning service staff,cleaning.service,group_staff_user,ru,"[('user_id', 'in', (user.id, False))]"
+access_student_report,student report,student.report,base.group_user,crud,

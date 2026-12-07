@@ -11,7 +11,11 @@
             <menuitem id="invoice_menu"
                       action="account_move_1_view_action"/>
         </menuitem>
-        <menuitem id="hostel_submenu_2" name="Configuration">
+        <menuitem id="hostel_submenu_2" name="Reports">
+            <menuitem id="students_report_menu"
+                      action="student_report_action"/>
+        </menuitem>
+        <menuitem id="hostel_submenu_3" name="Configuration">
             <menuitem id="hostel_settings_menu"
                       action="action_hostel_management_configuration"
                       sequence="1"/>

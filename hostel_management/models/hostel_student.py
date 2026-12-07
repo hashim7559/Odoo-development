@@ -34,7 +34,8 @@ class HostelStudent(models.Model):
     invoice_status = fields.Selection([('pending', 'Pending'),
                                        ('done', 'Done'),],
                                       string="Invoice Status",
-                                      compute='_compute_invoice_status')
+                                      compute='_compute_invoice_status',
+                                        store=True)
     payment_status = fields.Selection([('not_paid', 'Not paid'),
                                        ('paid', 'Paid'),],
                                       compute='_compute_payment_status')
@@ -47,6 +48,10 @@ class HostelStudent(models.Model):
                              compute='_compute_monthly_amount')
     leave_request_ids = fields.One2many('leave.request',
                                         'student_id')
+    pending_amount = fields.Monetary('Pending amount',
+                                     'currency_id',
+                                     compute="_compute_pending_amount",
+                                     store=True)
 
     @api.depends('dob')
     def _compute_student_age(self):
@@ -126,6 +131,19 @@ class HostelStudent(models.Model):
                 if count == len(status):
                     record.payment_status='paid'
                 print(count)
+    @api.onchange('invoice_count')
+    def _compute_pending_amount(self):
+        for record in self:
+            if record.invoice_count > 0:
+                unpaid_invoices = self.env['account.move'].search([
+                    ('move_type', '=', 'out_invoice'),
+                    ('partner_id', '=', record.partner_id.id),
+                    ('status_in_payment', '!=', 'paid'),
+                    ('status_in_payment', '!=', 'in_payment')])
+                record.pending_amount = sum(unpaid_invoices.mapped('amount_residual_signed'))
+            else:
+                record.pending_amount = 0
+
 
     def _compute_display_name(self):
         for record in self:

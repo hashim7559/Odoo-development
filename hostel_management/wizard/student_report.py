@@ -6,26 +6,43 @@ class StudentReport(models.TransientModel):
     _name = 'student.report'
 
     room_ids = fields.Many2many('hostel.room',string='Room')
-    student_ids = fields.Many2many('hostel.student',string='Student',
-                                  compute='_compute_student_ids', readonly=False)
+    student_ids = fields.Many2many('hostel.student',string='Student')
 
     @api.onchange('room_ids')
-    def _compute_student_ids(self):
+    def _onchange_room_ids(self):
         if self.room_ids:
-            self.student_ids = self.room_ids.student_ids.ids
-        else:
-            self.student_ids=False
+            if not self.student_ids:
+                self.student_ids = self.room_ids.student_ids.ids
+            else:
+                self.student_ids = self.student_ids.ids + self.room_ids.student_ids.ids
+
 
     def action_student_report(self):
         query = """select rp.name, partner_id,rm.room_number, sd.pending_amount, 
                     sd.invoice_status from hostel_student as sd 
                     inner join res_partner as rp on rp.id = sd.partner_id 
                     inner join hostel_room as rm on rm.id = sd.room_id """
+        param = []
         if self.student_ids:
-            student = tuple(self.student_ids.ids)
-            query += f'where sd.id in {student}'
+            id = tuple(self.student_ids.ids)
+            param.append(id)
+            print(param)
+        elif self.room_ids:
+            id = tuple(self.room_ids.student_ids.ids)
+            param.append(id)
+            print(param)
+        else:
+            id = tuple(self.env['hostel.student'].search([]).ids)
+            param.append(id)
+            print(param)
+
+
+        query += """where sd.id in %s"""
+
+
+
         print(query)
-        self.env.cr.execute(query)
+        self.env.cr.execute(query, param)
         report = self.env.cr.dictfetchall()
         data = {'report': report}
         return self.env.ref('hostel_management.action_student_report').report_action(None, data=data)

@@ -33,9 +33,7 @@ class HostelStudent(models.Model):
                               copy=False)
     invoice_status = fields.Selection([('pending', 'Pending'),
                                        ('done', 'Done'),],
-                                      string="Invoice Status",
-                                      compute='_compute_invoice_status',
-                                        store=True)
+                                      string="Invoice Status")
     payment_status = fields.Selection([('not_paid', 'Not paid'),
                                        ('paid', 'Paid'),],
                                       compute='_compute_payment_status')
@@ -46,12 +44,10 @@ class HostelStudent(models.Model):
                                   related='company_id.currency_id')
     amount = fields.Monetary('Monthly amount', 'currency_id',
                              compute='_compute_monthly_amount')
+    pending_amount = fields.Monetary('Pending amount',
+                                     'currency_id',)
     leave_request_ids = fields.One2many('leave.request',
                                         'student_id')
-    pending_amount = fields.Monetary('Pending amount',
-                                     'currency_id',
-                                     compute="_compute_pending_amount",
-                                     store=True)
 
     @api.depends('dob')
     def _compute_student_age(self):
@@ -98,42 +94,6 @@ class HostelStudent(models.Model):
             else:
                 record.amount = invoice[0].amount_residual
 
-    @api.depends('invoice_count')
-    def _compute_invoice_status(self):
-        for record in self:
-            invoice= self.env['account.move'].search([
-                ('partner_id', '=',record.partner_id.id),
-                ('move_type', '=', 'out_invoice')])
-            if not invoice:
-                record.invoice_status = False
-            else:
-                record.invoice_status = 'done'
-                state = invoice.mapped('state')
-                print(state)
-                if 'draft' in state:
-                    record.invoice_status = 'pending'
-
-    @api.depends('invoice_count')
-    def _compute_payment_status(self):
-        for record in self:
-            invoice = self.env['account.move'].search([
-                ('partner_id', '=',record.partner_id.id),
-                ('move_type', '=', 'out_invoice')])
-            if not invoice:
-                record.payment_status = False
-            else:
-                record.payment_status = 'not_paid'
-                status = invoice.mapped('status_in_payment')
-                count=0
-                for i in status:
-                    if i =='paid' or i=='in_payment':
-                        count += 1
-                if count == len(status):
-                    record.payment_status='paid'
-                print(count)
-    @api.onchange('invoice_count')
-    def _compute_pending_amount(self):
-        for record in self:
             if record.invoice_count > 0:
                 unpaid_invoices = self.env['account.move'].search([
                     ('move_type', '=', 'out_invoice'),
@@ -143,6 +103,49 @@ class HostelStudent(models.Model):
                 record.pending_amount = sum(unpaid_invoices.mapped('amount_residual_signed'))
             else:
                 record.pending_amount = 0
+
+    # @api.depends('invoice_count')
+    # def _compute_invoice_status(self):
+    #     for record in self:
+    #         invoice= self.env['account.move'].search([
+    #             ('partner_id', '=',record.partner_id.id),
+    #             ('move_type', '=', 'out_invoice')])
+    #         if not invoice:
+    #             record.invoice_status = False
+    #         else:
+    #             record.invoice_status = 'done'
+    #             state = invoice.mapped('state')
+    #             print(state)
+    #             if 'draft' in state:
+    #                 record.invoice_status = 'pending'
+
+    @api.depends('invoice_count')
+    def _compute_payment_status(self):
+        for record in self:
+            invoice = self.env['account.move'].search([
+                ('partner_id', '=',record.partner_id.id),
+                ('move_type', '=', 'out_invoice')])
+            if not invoice:
+                record.payment_status = False
+                record.invoice_status = False
+            else:
+                record.payment_status = 'not_paid'
+                record.invoice_status = 'done'
+                state = invoice.mapped('state')
+                print(state)
+                if 'draft' in state:
+                    record.invoice_status = 'pending'
+
+                status = invoice.mapped('status_in_payment')
+                count=0
+                for i in status:
+                    if i =='paid' or i=='in_payment':
+                        count += 1
+                if count == len(status):
+                    record.payment_status='paid'
+                print(count)
+
+
 
 
     def _compute_display_name(self):

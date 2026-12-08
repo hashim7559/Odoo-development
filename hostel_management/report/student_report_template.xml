@@ -6,39 +6,39 @@
                         <div class="page">
                             <div class="oe_structure">
                             <h1>Students Report</h1>
-                            <h3>Students:
-                                <t t-call="data">
-
+                            <h5>Students:
+                                <t t-foreach="students" t-as="student">
+                                    <t t-out="student['name']"/>,
                                 </t>
-                            </h3>
-<!--                            <h3>Rooms:-->
-<!--                                <t t-foreach="o.room_ids" t-as="room">-->
-<!--                                    <t t-out="room.room_number"/>,-->
-<!--                                </t>-->
-<!--                            </h3>-->
-<!--                                <table class="table table-sm">-->
-<!--                                    <thead>-->
-<!--                                      <tr>-->
-<!--                                          <th>SL. No.</th>-->
-<!--                                          <th>Name</th>-->
-<!--                                          <th>Pending Amount</th>-->
-<!--                                          <th>Room</th>-->
-<!--                                          <th>Invoice Status</th>-->
-<!--                                      </tr>-->
-<!--                                    </thead>-->
-<!--                                    <tbody>-->
-<!--                                        <t t-foreach="o.student_ids" t-as="student">-->
-<!--                                            <tr>-->
-<!--                                                <td><t t-out="student_index"/></td>-->
-<!--                                                <td><t t-out="student.name"/></td>-->
-<!--                                                <td><t t-out="student.pending_amount"/></td>-->
-<!--                                                <td><t t-out="student.room_id.room_number"/></td>-->
-<!--                                                <td><t t-out="student.invoice_status"/></td>-->
+                            </h5>
+                            <h5>Rooms:
+                                <t t-foreach="rooms" t-as="room">
+                                    <t t-out="room"/>,
+                                </t>
+                            </h5>
+                                <table class="table table-sm">
+                                    <thead>
+                                      <tr>
+                                          <th>SL. No.</th>
+                                          <th>Name</th>
+                                          <th>Pending Amount</th>
+                                          <th>Room</th>
+                                          <th>Invoice Status</th>
+                                      </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="data['report']" t-as="student">
+                                            <tr>
+                                                <td><t t-out="student_index + 1"/></td>
+                                                <td><t t-out="student['name']"/></td>
+                                                <td><t t-out="student['pending_amount']"/></td>
+                                                <td><t t-out="student['room_number']"/></td>
+                                                <td><t t-out="student['invoice_status']"/></td>
 
-<!--                                            </tr>-->
-<!--                                        </t>-->
-<!--                                    </tbody>-->
-<!--                                </table>-->
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
 
 </div>
                         </div>

@@ -22,9 +22,8 @@
                     </group>
                 </sheet>
                 <footer>
-                    <button name="%(action_student_report)d" type="action" string="Print"
-                            class="btn-primary"/>
-                    <button name="action_student_report" type="object" string="DEMO"
+                    <button name="action_student_report" type="object"
+                            string="Print"
                             class="btn-primary"/>
 
             </footer>

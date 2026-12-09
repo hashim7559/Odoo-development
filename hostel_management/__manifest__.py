@@ -40,10 +40,11 @@
         'view/cleaning_service_views.xml',
         'view/res_config_settings_views.xml',
         'view/hostel_menus.xml',
-
-
-
     ],
+    'assets':{
+        'web.assets_backend': [
+            'hostel_management/static/src/js/action_manager.js',]
+        },
     "demo": [
         'demo/hostel_facility_demo.xml',
     ]

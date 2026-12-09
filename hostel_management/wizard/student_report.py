@@ -1,4 +1,9 @@
 # -*- coding: utf-8 -*-
+import io
+import json
+import xlsxwriter
+from odoo import models
+from odoo.tools import json_default
 from odoo import models,fields,api
 
 class StudentReport(models.TransientModel):
@@ -50,3 +55,93 @@ class StudentReport(models.TransientModel):
         report = self.env.cr.dictfetchall()
         data = {'report': report}
         return self.env.ref('hostel_management.action_student_report').report_action(None, data=data)
+
+    def action_student_report_excel(self):
+        print("hello world!")
+        query = """select rp.name,rm.room_number, sd.pending_amount, 
+                            sd.invoice_status from hostel_student as sd 
+                            inner join res_partner as rp on rp.id = sd.partner_id 
+                            inner join hostel_room as rm on rm.id = sd.room_id """
+        param = []
+        if self.student_ids:
+            new_value = tuple(self.student_ids.ids)
+            param.append(new_value)
+            print(param)
+        elif self.room_ids:
+            new_value = tuple(self.room_ids.student_ids.ids)
+            param.append(new_value)
+            print(param)
+        else:
+            new_value = tuple(self.env['hostel.student'].search([]).ids)
+            param.append(new_value)
+            print(param)
+
+        query += """where sd.id in %s"""
+
+        self.env.cr.execute(query, param)
+        report = self.env.cr.dictfetchall()
+
+        data = report
+        print(1212,data)
+
+        return {
+            'type': 'ir.actions.report',
+            'data':{
+                'model': 'student.report',
+                'options': json.dumps(data,default=json_default),
+                'output_format': 'xlsx',
+                'report_name': 'student excel report',
+            },
+            'report_type': 'xlsx',
+        }
+    def get_xlsx_report(self, data, response):
+        output = io.BytesIO()
+        print(data)
+        print(output)
+        workbook = xlsxwriter.Workbook(output, {'in_memory': True})
+        sheet = workbook.add_worksheet()
+        head = workbook.add_format(
+            {'align': 'center', 'bold': True, 'color': 'red', 'font_size': '20px'}
+        )
+        thead = workbook.add_format(
+            {'align': 'center', 'bold': True, 'color': 'gray',
+             'font_size': '10px', 'text_wrap': True, 'border':True}
+        )
+        tbody = workbook.add_format(
+            {'font_size':'10px','border':True, 'text_wrap':True}
+        )
+        txt = workbook.add_format(
+            {'font_size': '10px', 'text_wrap':True}
+        )
+        sheet.merge_range('A1:D2', 'Student Report', head)
+        sheet.write_string(2,0,'Rooms:',txt)
+        sheet.write_string(3,0,'Students:',txt)
+
+        sheet_data=''
+        for room in data:
+            if room['room_number'] not in sheet_data:
+                sheet_data += room['room_number'] +', '
+        sheet.merge_range('B3:D3', f'{sheet_data}', txt)
+
+        sheet_data = ''
+        for student in data:
+            sheet_data += student['name'] +', '
+        sheet.merge_range('B4:D4', f'{sheet_data}', txt)
+
+
+        keys = data[0].keys()
+        print(keys)
+        for i,key in enumerate(keys,start=0) :
+            sheet.write_string(5,i,f'{key}',thead)
+
+        for j,key in enumerate(keys,start=0) :
+            for i,table in enumerate(data,start=6) :
+                sheet.write_string(i,j,f'{table[key]}',tbody)
+
+
+        workbook.close()
+        output.seek(0)
+        response.stream.write(output.read())
+        output.close()
+
+

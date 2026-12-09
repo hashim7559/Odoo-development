@@ -25,6 +25,9 @@
                     <button name="action_student_report" type="object"
                             string="Print"
                             class="btn-primary"/>
+                    <button name="action_student_report_excel" type="object"
+                            string="Excel"
+                            class="btn-primary"/>
 
             </footer>
         </form>

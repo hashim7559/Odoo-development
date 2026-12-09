@@ -41,7 +41,8 @@ class HostelStudent(models.Model):
                                    compute='_compute_invoice_count')
     currency_id = fields.Many2one(comodel_name="res.currency",
                                   string="Currency",
-                                  related='company_id.currency_id')
+                                  related='company_id.currency_id',
+                                  store=True)
     amount = fields.Monetary('Monthly amount', 'currency_id',
                              compute='_compute_monthly_amount')
     pending_amount = fields.Monetary('Pending amount',

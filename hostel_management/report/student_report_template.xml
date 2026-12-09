@@ -2,48 +2,49 @@
 <odoo>
         <template id="report_student_report">
             <t t-call="web.html_container">
-                    <t t-call="web.external_layout">
-                        <div class="page">
-                            <div class="oe_structure">
-                            <h1>Students Report</h1>
-                            <h5>Students:
-                                <t t-foreach="students" t-as="student">
-                                    <t t-out="student['name']"/>,
-                                </t>
-                            </h5>
-                            <h5>Rooms:
-                                <t t-foreach="rooms" t-as="room">
-                                    <t t-out="room"/>,
-                                </t>
-                            </h5>
-                                <table class="table table-sm">
-                                    <thead>
-                                      <tr>
-                                          <th>SL. No.</th>
-                                          <th>Name</th>
-                                          <th>Pending Amount</th>
-                                          <th>Room</th>
-                                          <th>Invoice Status</th>
-                                      </tr>
-                                    </thead>
-                                    <tbody>
-                                        <t t-foreach="data['report']" t-as="student">
-                                            <tr>
-                                                <td><t t-out="student_index + 1"/></td>
-                                                <td><t t-out="student['name']"/></td>
-                                                <td><t t-out="student['pending_amount']"/></td>
-                                                <td><t t-out="student['room_number']"/></td>
-                                                <td><t t-out="student['invoice_status']"/></td>
-
-                                            </tr>
-                                        </t>
-                                    </tbody>
-                                </table>
-
-</div>
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="oe_structure">
+                        <h1>Students Report</h1>
+                        <h5>Students:
+                            <t t-foreach="students" t-as="student">
+                                <t t-out="student['name']"/>,
+                            </t>
+                        </h5>
+                        <h5>Rooms:
+                            <t t-foreach="rooms" t-as="room">
+                                <t t-out="room"/>,
+                            </t>
+                        </h5>
+                            <table class="table table-sm">
+                                <thead>
+                                  <tr>
+                                      <th>SL. No.</th>
+                                      <th>Name</th>
+                                      <th>Pending Amount</th>
+                                      <th>Room</th>
+                                      <th>Invoice Status</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="data['report']" t-as="student">
+                                        <tr>
+                                            <td><t t-out="student_index + 1"/></td>
+                                            <td><t t-out="student['name']"/></td>
+                                            <td><t t-out="student['pending_amount']"
+                                                     t-options="{
+                                                     'widget': 'monetary',
+                                                     'display_currency': student['currency_id']}"/></td>
+                                            <td><t t-out="student['room_number']"/></td>
+                                            <td><t t-out="student['invoice_status']"/></td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
                         </div>
-                    </t>
+                    </div>
                 </t>
+            </t>
 
         </template>
 

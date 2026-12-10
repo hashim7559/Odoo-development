@@ -54,6 +54,7 @@ class StudentReport(models.TransientModel):
         self.env.cr.execute(query, param)
         report = self.env.cr.dictfetchall()
         data = {'report': report}
+        # self.env.ref('hostel_management.action_student_report').print_report_name="""Student report %s""" % fields.Date.today()
         return self.env.ref('hostel_management.action_student_report').report_action(None, data=data)
 
     def action_student_report_excel(self):
@@ -90,22 +91,27 @@ class StudentReport(models.TransientModel):
                 'model': 'student.report',
                 'options': json.dumps(data,default=json_default),
                 'output_format': 'xlsx',
-                'report_name': 'student excel report',
+                'report_name': 'student excel reports',
             },
             'report_type': 'xlsx',
         }
     def get_xlsx_report(self, data, response):
-        output = io.BytesIO()
+        output = io.BytesIO() # in-memory binary stream used to handile file (excel)-crud
+                              # without save temp file to the server hard drive.
+
+        print(343434,response)
         print(data)
         print(output)
-        workbook = xlsxwriter.Workbook(output, {'in_memory': True})
+        workbook = xlsxwriter.Workbook(output)
+        print(workbook)
         sheet = workbook.add_worksheet()
         head = workbook.add_format(
-            {'align': 'center', 'bold': True, 'color': 'red', 'font_size': '20px'}
+            {'align': 'center', 'bold': True, 'color': '800080', 'font_size': '20px'}
         )
         thead = workbook.add_format(
-            {'align': 'center', 'bold': True, 'color': 'gray',
-             'font_size': '10px', 'text_wrap': True, 'border':True}
+            {'align': 'center', 'bold': True, 'color': 'ffffff',
+             'bg_color':"000000", 'font_size': '10px',
+             'text_wrap': True, 'border':True}
         )
         tbody = workbook.add_format(
             {'font_size':'10px','border':True, 'text_wrap':True}
@@ -113,6 +119,7 @@ class StudentReport(models.TransientModel):
         txt = workbook.add_format(
             {'font_size': '10px', 'text_wrap':True}
         )
+        sheet.set_column('A7:D7',30)
         sheet.merge_range('A1:D2', 'Student Report', head)
         sheet.write_string(2,0,'Rooms:',txt)
         sheet.write_string(3,0,'Students:',txt)
@@ -126,16 +133,16 @@ class StudentReport(models.TransientModel):
         sheet_data = ''
         for student in data:
             sheet_data += student['name'] +', '
-        sheet.merge_range('B4:D4', f'{sheet_data}', txt)
+        sheet.merge_range('B4:D6', f'{sheet_data}', txt)
 
 
         keys = data[0].keys()
         print(keys)
         for i,key in enumerate(keys,start=0) :
-            sheet.write_string(5,i,f'{key}',thead)
+            sheet.write_string(6,i,f'{key.replace("_"," ").capitalize()}',thead)
 
         for j,key in enumerate(keys,start=0) :
-            for i,table in enumerate(data,start=6) :
+            for i,table in enumerate(data,start=7) :
                 sheet.write_string(i,j,f'{table[key]}',tbody)
 
 

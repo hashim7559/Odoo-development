@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
     <record id="action_student_report" model="ir.actions.report">
-        <field name="name">Student Report</field>
+        <field name="name">'Student Report- %s' %(object.name)</field>
         <field name="model">student.report</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">hostel_management.report_student_report</field>
-        <field name="print_report_name">'Students Report'</field>
+        <field name="print_report_name">'Students Reports- %s' % object.name</field>
     </record>
 </odoo>

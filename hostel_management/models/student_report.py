@@ -8,22 +8,41 @@ class StudentReport(models.AbstractModel):
     _name = 'report.hostel_management.report_student_report'
     @api.model
     def _get_report_values(self,docids, data=None):
-        print(3,data)
+        records = self.env['student.report'].browse(docids)
+
+        query = """select rp.name, partner_id,rm.room_number, sd.pending_amount, 
+                            sd.invoice_status, sd.currency_id from hostel_student as sd 
+                            inner join res_partner as rp on rp.id = sd.partner_id 
+                            inner join hostel_room as rm on rm.id = sd.room_id """
+        param = []
+        if records.student_ids:
+            new_value = tuple(records.student_ids.ids)
+            param.append(new_value)
+        elif records.room_ids:
+            new_value = tuple(records.room_ids.student_ids.ids)
+            param.append(new_value)
+        else:
+            new_value = tuple(self.env['hostel.student'].search([]).ids)
+            param.append(new_value)
+
+        query += """where sd.id in %s"""
+
+        self.env.cr.execute(query, param)
+        report = self.env.cr.dictfetchall()
+
+
         room = []
-        for student in data['report']:
+        for student in report:
             room.append(student['room_number'])
-        print(3,set(room))
-        print(4,data['report'])
-        st = data['report']
-        for i in st:
+        for i in report:
             new_value = self.env['res.currency'].browse(i['currency_id'])
             i['currency_id'] = new_value
-        print(1212,data)
+
         return {
             'doc_ids': docids,
             'doc_model': 'student.report',
             'report_name':'hello',
-            'data': data,
+            'data': report,
             'rooms': set(room),
-            'students': data['report']
+            'students': report,
         }

@@ -14,6 +14,7 @@ class StudentReport(models.TransientModel):
 
     room_ids = fields.Many2many('hostel.room',string='Room')
     student_ids = fields.Many2many('hostel.student',string='Student')
+    today = fields.Date('Today',default=fields.Date.today())
 
     @api.onchange('room_ids')
     def _onchange_room_ids(self):
@@ -28,37 +29,11 @@ class StudentReport(models.TransientModel):
         '''this function used to triger the print function of student report
             thy one query triggerd and return the query result.'''
 
-        query = """select rp.name, partner_id,rm.room_number, sd.pending_amount, 
-                    sd.invoice_status, sd.currency_id from hostel_student as sd 
-                    inner join res_partner as rp on rp.id = sd.partner_id 
-                    inner join hostel_room as rm on rm.id = sd.room_id """
-        param = []
-        if self.student_ids:
-            new_value = tuple(self.student_ids.ids)
-            param.append(new_value)
-            print(param)
-        elif self.room_ids:
-            new_value = tuple(self.room_ids.student_ids.ids)
-            param.append(new_value)
-            print(param)
-        else:
-            new_value = tuple(self.env['hostel.student'].search([]).ids)
-            param.append(new_value)
-            print(param)
-
-
-        query += """where sd.id in %s"""
-
-
-
-        self.env.cr.execute(query, param)
-        report = self.env.cr.dictfetchall()
-        data = {'report': report}
-        # self.env.ref('hostel_management.action_student_report').print_report_name="""Student report %s""" % fields.Date.today()
-        return self.env.ref('hostel_management.action_student_report').report_action(None, data=data)
+        return self.env.ref('hostel_management.action_student_report').report_action(None, data={})
 
     def action_student_report_excel(self):
-        print("hello world!")
+        '''this function used to triger the print  in excels function of student report
+                    thy one query triggerd and return the query result.'''
         query = """select rp.name,rm.room_number, sd.pending_amount, 
                             sd.invoice_status from hostel_student as sd 
                             inner join res_partner as rp on rp.id = sd.partner_id 
@@ -67,15 +42,12 @@ class StudentReport(models.TransientModel):
         if self.student_ids:
             new_value = tuple(self.student_ids.ids)
             param.append(new_value)
-            print(param)
         elif self.room_ids:
             new_value = tuple(self.room_ids.student_ids.ids)
             param.append(new_value)
-            print(param)
         else:
             new_value = tuple(self.env['hostel.student'].search([]).ids)
             param.append(new_value)
-            print(param)
 
         query += """where sd.id in %s"""
 
@@ -83,7 +55,6 @@ class StudentReport(models.TransientModel):
         report = self.env.cr.dictfetchall()
 
         data = report
-        print(1212,data)
 
         return {
             'type': 'ir.actions.report',
@@ -99,11 +70,7 @@ class StudentReport(models.TransientModel):
         output = io.BytesIO() # in-memory binary stream used to handile file (excel)-crud
                               # without save temp file to the server hard drive.
 
-        print(343434,response)
-        print(data)
-        print(output)
         workbook = xlsxwriter.Workbook(output)
-        print(workbook)
         sheet = workbook.add_worksheet()
         head = workbook.add_format(
             {'align': 'center', 'bold': True, 'color': '800080', 'font_size': '20px'}
@@ -137,7 +104,6 @@ class StudentReport(models.TransientModel):
 
 
         keys = data[0].keys()
-        print(keys)
         for i,key in enumerate(keys,start=0) :
             sheet.write_string(6,i,f'{key.replace("_"," ").capitalize()}',thead)
 

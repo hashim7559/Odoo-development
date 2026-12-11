@@ -12,9 +12,9 @@
                             </t>
                         </h5>
                         <h5>Rooms:
-                            <t t-foreach="rooms" t-as="room">
-                                <t t-out="room"/>,
-                            </t>
+                                <t t-foreach="rooms" t-as="room">
+                                    <t t-out="room"/>,
+                                </t>
                         </h5>
                             <table class="table table-sm">
                                 <thead>
@@ -27,7 +27,7 @@
                                   </tr>
                                 </thead>
                                 <tbody>
-                                    <t t-foreach="data['report']" t-as="student">
+                                    <t t-foreach="data" t-as="student">
                                         <tr>
                                             <td><t t-out="student_index + 1"/></td>
                                             <td><t t-out="student['name']"/></td>

@@ -10,7 +10,6 @@ registry.category("ir.actions.report handlers").add("xlsx", async(action)=> {
     console.log(action.data)
     console.log(action.report_action)
     console.log(action.report_type)
-    console.log(action.data.print_report_name)
 
    //Passing data to the controller to print the excel file
   if (action.report_type === 'xlsx') {
